@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>22CH103 – Chemistry Discourse</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --card-hover: #1c1c28;
+    --border: #252535;
+    --border-bright: #3a3a55;
+    --accent: #7c6ff7;
+    --accent2: #a78bfa;
+    --accent-glow: rgba(124,111,247,0.15);
+    --gold: #f4c542;
+    --green: #34d399;
+    --red: #f87171;
+    --text: #e2e2f0;
+    --text-muted: #8888aa;
+    --text-dim: #555570;
+    --disc1: #7c6ff7;
+    --disc2: #34d399;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #0d0d18 0%, #12121e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent), #5b4fcf);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .header-title { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; }
+  .header-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .header-stats { display: flex; gap: 16px; }
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .stat-pill span { color: var(--accent2); font-weight: 600; }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    padding: 16px 24px 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .tab {
+    padding: 10px 20px;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid transparent;
+    border-bottom: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-muted);
+    background: transparent;
+  }
+  .tab.active {
+    background: var(--card);
+    border-color: var(--border);
+    border-bottom-color: var(--card);
+    color: var(--text);
+    margin-bottom: -1px;
+  }
+  .tab:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.03); }
+  .tab .disc-badge {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    height: calc(100vh - 115px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 12px 8px;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 4px; }
+
+  .search-box {
+    margin: 0 4px 12px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px 8px 32px;
+    color: var(--text);
+    font-size: 12px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box input::placeholder { color: var(--text-dim); }
+  .search-icon {
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+
+  .q-list-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+  .q-list-item:hover { background: var(--card-hover); }
+  .q-list-item.active { background: var(--accent-glow); border: 1px solid rgba(124,111,247,0.3); }
+  .q-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 24px;
+  }
+  .q-list-item.active .q-num { color: var(--accent2); }
+  .q-preview {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+  }
+  .q-list-item.active .q-preview { color: var(--text); }
+  .answered-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+    opacity: 0;
+  }
+  .answered .answered-dot { opacity: 1; }
+
+  /* ── CONTENT ── */
+  .content {
+    overflow-y: auto;
+    padding: 24px;
+    background: var(--bg);
+  }
+  .content::-webkit-scrollbar { width: 6px; }
+  .content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .q-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .q-badge {
+    background: linear-gradient(135deg, var(--accent), #5b4fcf);
+    color: white;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    margin-top: 1px;
+  }
+  .q-text {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text);
+    flex: 1;
+  }
+
+  /* ── TOGGLE ── */
+  .ans-toggle {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+  }
+  .ans-toggle:hover { background: rgba(255,255,255,0.02); color: var(--text); }
+  .ans-toggle.open { color: var(--accent2); }
+  .toggle-icon {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    transition: transform 0.3s;
+  }
+  .ans-toggle.open .toggle-icon { transform: rotate(180deg); background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+
+  /* ── ANSWER BOX ── */
+  .ans-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+    animation: slideDown 0.2s ease;
+  }
+  .ans-body.open { display: block; }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .ans-section {
+    margin-top: 14px;
+  }
+  .ans-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ans-section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .ans-point {
+    display: flex;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+  .ans-point:last-child { border-bottom: none; }
+  .ans-star { color: var(--accent2); flex-shrink: 0; margin-top: 2px; }
+
+  .sub-heading {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent2);
+    margin-top: 12px;
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+  }
+
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(124,111,247,0.08), rgba(124,111,247,0.04));
+    border: 1px solid rgba(124,111,247,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .table-wrap { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th {
+    background: var(--surface);
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent2);
+    letter-spacing: 0.3px;
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--text-muted); }
+  tr:last-child td { border-bottom: none; }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .compare-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .compare-box h4 {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+  }
+  .compare-box li {
+    font-size: 12px;
+    color: var(--text-muted);
+    list-style: none;
+    padding: 3px 0;
+    padding-left: 12px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .compare-box li::before { content: '→'; position: absolute; left: 0; color: var(--text-dim); font-size: 10px; top: 4px; }
+
+  .order-badge {
+    display: inline-block;
+    background: var(--accent-glow);
+    border: 1px solid rgba(124,111,247,0.3);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+    margin-top: 8px;
+  }
+
+  /* ── EMPTY / NO DISC ── */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 300px;
+    color: var(--text-dim);
+    gap: 10px;
+  }
+  .empty-state .icon { font-size: 48px; }
+  .empty-state p { font-size: 13px; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { padding: 8px 12px 12px; }
+  .progress-label { font-size: 10px; color: var(--text-dim); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 3px; transition: width 0.3s; }
+
+  .section-divider {
+    padding: 6px 10px 4px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 640px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .header-stats { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo">⚗️</div>
+    <div>
+      <div class="header-title">22CH103 – Engineering Chemistry I</div>
+      <div class="header-sub">Discourse Q&A Study App · BIT Sathy</div>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">Discourse 1: <span>Q1–24</span></div>
+    <div class="stat-pill">Discourse 2: <span>Q25–40</span></div>
+    <div class="stat-pill">Discourse 3: <span>Q1–80</span></div>
+    <div class="stat-pill">Total: <span>144 Qs</span></div>
+  </div>
+</div>
+
+<div class="tabs" id="tabBar">
+  <button class="tab active" data-disc="1" onclick="switchDisc(1)">
+    <span class="disc-badge" style="background:var(--disc1)"></span>Discourse 1 · Atoms & Bonding
+  </button>
+  <button class="tab" data-disc="2" onclick="switchDisc(2)">
+    <span class="disc-badge" style="background:var(--disc2)"></span>Discourse 2 · Thermochemistry & States
+  </button>
+  <button class="tab" data-disc="3" onclick="switchDisc(3)">
+    <span class="disc-badge" style="background:#f4c542"></span>Discourse 3 · Advanced Chemistry
+  </button>
+</div>
+
+<div class="main">
+  <div class="sidebar" id="sidebar">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchBox" placeholder="Search questions…" oninput="filterQuestions()">
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Questions viewed</span><span id="progressText">0 / 24</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div id="qList"></div>
+  </div>
+  <div class="content" id="content">
+    <div id="qCards"></div>
+  </div>
+</div>
+
+<script>
+// ────────────────────────────────────────────────
+// DATA
+// ────────────────────────────────────────────────
+
+const discourse1 = [
+  {
+    id: 1,
+    preview: "Mass defect in Helium nucleus",
+    question: `It is observed that the actual mass of Helium is found to be less than the sum of the masses of protons and neutrons.<br>
+    <b>a)</b> Predict the reason for these mass changes during Helium nucleus formation.<br>
+    <b>b)</b> Is there any correlation between the stability of a nucleus and the observed mass difference? Justify.`,
+    answer: {
+      a: ["The reason is <b>mass defect</b>", "To bind neutrons and protons together, it requires binding energy", "So, some mass is converted into binding energy"],
+      b: ["Yes, there is correlation between stability of nucleus and mass difference", "Greater mass defect → results in HIGH binding energy", "Higher binding energy → results in greater nuclear stability"]
+    }
+  },
+  {
+    id: 2,
+    preview: "Role of H atmosphere in supergiant star",
+    question: `In the supergiant star, nickel and iron present at the core.<br>
+    <b>a)</b> Analyze the role of hydrogen atmosphere in the periphery of the fully evolved stars.<br>
+    <b>b)</b> Outline the impact of heavy elements in the core of a super-giant star.`,
+    answer: {
+      a: ["It provides pressure to balance gravity, helping the star stay stable", "It maintains the luminosity of the star", "It supplies energy through hydrogen fusion in outer shells"],
+      b: ["Heavy elements in the core halt fusion, the core becomes unstable and collapses", "It leads to supernova explosion, forming a neutron star or black hole"]
+    }
+  },
+  {
+    id: 3,
+    preview: "Rearrange Big Bang to present steps",
+    question: `The following steps describe element formation from the Big Bang to present day. Rearrange them in correct sequence:<br>
+    a. Gas clouds collapse gravitationally to form stars.<br>
+    b. Hydrogen and helium are produced in nucleosynthesis.<br>
+    c. Heavy elements are distributed after supernova explosion.<br>
+    d. Nuclear fusion reactions in stars create elements up to iron and nickel.<br>
+    e. Neutral atoms are formed as a result of recombination process.`,
+    answer: {
+      order: "b → e → a → d → c"
+    }
+  },
+  {
+    id: 4,
+    preview: "Lighter elements & Big Bang heavy elements",
+    question: `A star in the early universe produces heavier elements by combining lighter nuclei – H, He, Li, Be, B.<br>
+    <b>1)</b> Which of the following are lighter elements? (H, He, Li, C, O, Fe)<br>
+    <b>2)</b> Does heavier elements form immediately after Big Bang? Justify.`,
+    answer: {
+      a: ["Lighter elements: <b>Hydrogen, Helium, Lithium</b>", "Reason: These elements have small atomic numbers and low atomic masses"],
+      b: ["No, heavier elements are NOT formed immediately after Big Bang", "First, smallest element Hydrogen formed, then it reacted to form Helium", "After long time, up to Iron and Nickel (heavier elements) are formed", "Heavier elements than Iron are formed during supernova explosion"]
+    }
+  },
+  {
+    id: 5,
+    preview: "Two most abundant elements in universe",
+    question: `Indicate the two most abundant elements present in the universe and give reason.`,
+    answer: {
+      a: ["<b>Hydrogen (H = 75%)</b> and <b>Helium (He = 24–25%)</b>", "Hydrogen and Helium were formed in large amounts during Big Bang nucleosynthesis", "Later stellar processes convert H and He to heavy elements, but most H and He remain unprocessed"]
+    }
+  },
+  {
+    id: 6,
+    preview: "Carbon/Neon/O burning in high mass stars",
+    question: `<b>a)</b> Indicate the burning process happening in high mass stars but not in low mass stars.<br>
+    <b>b)</b> Does the presence of an inert iron core affect the stability of a star?`,
+    answer: {
+      a: ["Carbon, Neon, Oxygen and Silicon burning occurs only in high mass stars", "Reason: High mass stars have much higher core temperature and pressure, allowing fusions of heavier elements"],
+      b: ["Yes, presence of an inert iron core affects the stability of the star", "The inert iron core cannot produce fusion energy, so gravity overcomes pressure and the core becomes unstable", "It leads to supernova explosion"]
+    }
+  },
+  {
+    id: 7,
+    preview: "Rapid proton vs slow neutron capture",
+    question: `Differentiate the rapid proton capture process from slow neutron capture process.`,
+    answer: {
+      compare: {
+        left: { title: "Slow Neutron Capture (s-process)", points: ["Involves slow capture of neutrons by nuclei", "Occurs at moderate temperature", "Neutron capture happens slower than beta (β) decay", "Occurs in red giant stars"] },
+        right: { title: "Rapid Proton Capture (rp-process)", points: ["Involves rapid capture of neutrons/protons by nuclei", "Occurs at very high temperature", "Proton capture happens faster than beta (β) decay", "Occurs in supernova explosion"] }
+      }
+    }
+  },
+  {
+    id: 8,
+    preview: "Stability of Be, H², N¹⁴",
+    question: `Predict the stability of the given elements based on odd/even number of protons and neutrons. Arrange stability in increasing order.<br>
+    a) ⁴Be⁷ &nbsp; b) ₁H² &nbsp; c) ₇N¹⁴`,
+    answer: {
+      table: {
+        headers: ["Element", "Protons", "Neutrons", "Type", "Stability"],
+        rows: [
+          ["⁴Be⁷", "4", "3", "Even-Odd", "Medium"],
+          ["₁H²", "1", "1", "Odd-Odd", "Least stable"],
+          ["₇N¹⁴", "7", "7", "Odd-Odd", "Less stable"],
+        ]
+      },
+      order: "₁H² < ₇N¹⁴ < ₄Be⁷"
+    }
+  },
+  {
+    id: 9,
+    preview: "Quantum numbers validation",
+    question: `Predict the orbital defined by the following quantum numbers and validate them:<br>
+    1. n=3, l=1, mₗ=2 &nbsp; 2. n=2, l=0, mₗ=2 &nbsp; 3. n=4, l=3, mₗ=−1 &nbsp; 4. n=3, l=2, mₗ=1 &nbsp; 5. n=3, l=1, mₗ=0`,
+    answer: {
+      table: {
+        headers: ["S.No", "n", "l", "mₗ", "Valid?", "Reason"],
+        rows: [
+          ["1", "3", "1", "2", "❌ Invalid", "l=1 ∴ mₗ = −1,0,1. Value 2 is out of range"],
+          ["2", "2", "0", "2", "❌ Invalid", "l=0 ∴ mₗ = 0 only. Value 2 is out of range"],
+          ["3", "4", "3", "−1", "✅ Valid", "l=3 ∴ mₗ = −3 to +3"],
+          ["4", "3", "2", "1", "✅ Valid", "l=2 ∴ mₗ = −2 to +2"],
+          ["5", "3", "1", "0", "✅ Valid", "l=1 ∴ mₗ = −1,0,1"],
+        ]
+      }
+    }
+  },
+  {
+    id: 10,
+    preview: "IE of Ne vs 2nd IE of Na",
+    question: `Though Ne and Na⁺ are isoelectronic, the first ionization energy of Neon is lower than the second ionization energy of Sodium. Justify.`,
+    answer: {
+      a: ["Na⁺ has 11 protons but Ne has only 10 protons", "So, electrons in Na⁺ are held more tightly than Ne", "Removing an electron from Na⁺ (2nd ionization of Na) needs more energy", "Hence, the first IE of Ne is lower than the second IE of Na"]
+    }
+  },
+  {
+    id: 11,
+    preview: "Correct electronic configuration of Carbon",
+    question: `Identify the laws violated in the incorrect electronic configuration of Carbon and provide the correct configuration with reasons.`,
+    answer: {
+      a: ["Correct electronic configuration of Carbon: 1s² 2s² 2p²"],
+      sub: [
+        { title: "i) Aufbau Principle", points: ["Electrons occupy lower energy orbital first"] },
+        { title: "ii) Pauli Exclusion Principle", points: ["An orbital can hold maximum of 2 electrons with opposite spins"] },
+        { title: "iii) Hund's Rule", points: ["A single electron is added to each orbital until all are half-full. Remaining electrons are then paired"] }
+      ]
+    }
+  },
+  {
+    id: 12,
+    preview: "Match atomic model with scientist",
+    question: `Match the atomic model with the correct scientist and postulate.`,
+    answer: {
+      table: {
+        headers: ["Atomic Model", "Scientist", "Postulate"],
+        rows: [
+          ["Solid sphere model", "John Dalton", "Atom is indivisible"],
+          ["Plum pudding model", "J.J. Thomson", "Electrons are like plums in cake"],
+          ["Nuclear model", "Rutherford", "Most space is empty; nucleus is positively charged at center"],
+          ["Planetary model", "Niels Bohr", "Electrons move with constant speed in fixed energy orbits"],
+        ]
+      }
+    }
+  },
+  {
+    id: 13,
+    preview: "Electron affinity of F vs Cl",
+    question: `Compare the electron affinity of fluorine and chlorine and justify if it follows the periodic trend of its group.`,
+    answer: {
+      a: ["It is an exception to the periodic trend", "Even though Fluorine is above Chlorine in the group, Chlorine has higher electron affinity", "Reason: Chlorine is bigger than Fluorine", "So, Chlorine can release more energy than Fluorine", "So, Chlorine has higher electron affinity"]
+    }
+  },
+  {
+    id: 14,
+    preview: "Cr and Cu deviation from Aufbau",
+    question: `The electronic configurations of Chromium (Cr) and Copper (Cu) deviate from Aufbau's principle. Give reason.`,
+    answer: {
+      compare: {
+        left: {
+          title: "Chromium (Cr)",
+          points: ["Expected: [Ar] 4s² 3d⁴", "Actual: [Ar] 4s¹ 3d⁵", "Reason: More stable half-filled d-orbital"]
+        },
+        right: {
+          title: "Copper (Cu)",
+          points: ["Expected: [Ar] 4s² 3d⁹", "Actual: [Ar] 4s¹ 3d¹⁰", "Reason: More stable completely filled d-orbital"]
+        }
+      }
+    }
+  },
+  {
+    id: 15,
+    preview: "Prove Pauli's exclusion using N electrons",
+    question: `The electronic configuration of Nitrogen is 1s²2s²2p³. By selecting any two electrons, prove "no two electrons within an atom can possess entirely identical sets of all four quantum numbers".`,
+    answer: {
+      a: [
+        "<b>For Electron 1 (in 1s):</b> n=1, l=0, mₗ=0, mₛ=+½",
+        "<b>For Electron 2 (in 1s):</b> n=1, l=0, mₗ=0, mₛ=−½",
+        "Here, first three quantum numbers are same but spin quantum number is different",
+        "Hence proved ✓"
+      ]
+    }
+  },
+  {
+    id: 16,
+    preview: "Newland's Octaves vs Mendeleev's Table",
+    question: `Compare the Newland's law of octaves with Mendeleev's Periodic Table.`,
+    answer: {
+      compare: {
+        left: {
+          title: "Newland's Law of Octaves",
+          points: ["Arranged elements in increasing atomic masses", "States every eighth element has similar properties", "Could not explain transition elements", "Works only for lighter elements"]
+        },
+        right: {
+          title: "Mendeleev's Periodic Table",
+          points: ["Arranged elements in increasing atomic mass and properties", "Properties of elements are periodic function of atomic mass", "Gave proper place to transition elements", "Works for almost all known elements"]
+        }
+      }
+    }
+  },
+  {
+    id: 17,
+    preview: "Bonds in H-H vs H-F; melting points",
+    question: `<b>a)</b> Compare the bonds formed in Molecule A (H–H) and Molecule B (H–F).<br>
+    <b>b)</b> Indicate why melting point of covalent compounds are less compared to ionic compounds.`,
+    answer: {
+      compare: {
+        left: {
+          title: "Molecule A (H–H)",
+          points: ["Bond formed is non-polar covalent bond", "Electrons are shared equally", "Both atoms have same electronegativity"]
+        },
+        right: {
+          title: "Molecule B (H–F)",
+          points: ["Bond formed is polar covalent bond", "Electrons are shared unequally", "F has more electronegativity than H"]
+        }
+      },
+      b: ["Covalent compounds have weak intermolecular forces; less energy is needed to separate molecules", "Ionic compounds have strong electrostatic forces between ions; more energy is required to break the force"]
+    }
+  },
+  {
+    id: 18,
+    preview: "AlCl₃ vs MgO – select for lab kit",
+    question: `A compound must satisfy: I) Very high melting point II) Ionisable III) Follow octet rule.<br>
+    Choose between AlCl₃ and MgO.`,
+    answer: {
+      compare: {
+        left: {
+          title: "AlCl₃",
+          points: ["Has low melting point", "Not strongly ionisable", "Does not follow octet rule", "❌ Not suitable"]
+        },
+        right: {
+          title: "MgO",
+          points: ["Has very high melting point", "Ionisable", "Follows octet rule", "✅ Correct choice"]
+        }
+      }
+    }
+  },
+  {
+    id: 19,
+    preview: "NaCl formation order & 1:1 ratio",
+    question: `<b>a)</b> Rearrange steps for formation of Sodium Chloride (NaCl).<br>
+    I) Electrostatic forces attract Na⁺ and Cl⁻, forming ionic bonds<br>
+    II) Chlorine gains 1 electron to form Cl⁻<br>
+    III) One Na⁺ combines with Cl⁻ to form NaCl<br>
+    IV) Sodium loses 1 electron to form Na⁺<br>
+    <b>b)</b> Predict the reason for 1:1 ratio of Na and Cl in NaCl.`,
+    answer: {
+      order: "IV → II → I → III",
+      b: ["NaCl has 1:1 ratio because Na⁺ and Cl⁻ ions have equal and opposite charges that neutralize each other"]
+    }
+  },
+  {
+    id: 20,
+    preview: "Cl₂ vs O₂ – octet structure",
+    question: `Two colorless gases: First gas is diatomic with single covalent bond. Second gas is diatomic with double covalent bond.<br>
+    <b>a)</b> Select first and second gas from: Cl₂, O₂, N₂, CO<br>
+    <b>b)</b> Draw octet structure for double covalent bonded gas and analyze how it satisfies octet rule.`,
+    answer: {
+      a: ["First gas → Cl₂ (single covalent bond)", "Second gas → O₂ (double covalent bond)"],
+      b: ["Octet structure for O₂: :Ö::Ö: (each O shares two pairs)", "Each oxygen atom has 6 valence electrons", "By sharing two pairs of electrons, each oxygen effectively has 8 electrons in its outer shell"]
+    }
+  },
+  {
+    id: 21,
+    preview: "EC 2,8,2 and 2,8,7 – bond type",
+    question: `Element A has EC = 2,8,2 and Element B has EC = 2,8,7. Predict the type of bond that forms between A and B.`,
+    answer: {
+      a: ["Element A (EC=2,8,2): has 2 valence electrons → tends to lose 2 electrons → A²⁺", "Element B (EC=2,8,7): has 7 valence electrons → tends to gain 1 electron → B⁻", "The electrostatic attraction between oppositely charged ions results in <b>Ionic Bond</b>"]
+    }
+  },
+  {
+    id: 22,
+    preview: "F, Fe, S, N – octet rule follow?",
+    question: `Based on position in periodic table, predict which elements among F, Fe, S, N will follow/not follow octet rule.`,
+    answer: {
+      table: {
+        headers: ["Element", "Position in Periodic Table", "Follows Octet Rule?"],
+        rows: [
+          ["F (Fluorine)", "Group 17 (p-block)", "✅ Follows"],
+          ["S (Sulphur)", "Group 16 (p-block)", "✅ Follows"],
+          ["N (Nitrogen)", "Group 15 (p-block)", "✅ Follows"],
+          ["Fe (Iron)", "Transition metal (d-block)", "❌ Does not follow"],
+        ]
+      }
+    }
+  },
+  {
+    id: 23,
+    preview: "Reaction A (X-Y 412 kJ) vs B (D-E 159 kJ)",
+    question: `Reaction A: Cleavage of X–Y bond (bond energy = 412 kJ/mol).<br>
+    Reaction B: Cleavage of D–E bond (bond energy = 159 kJ/mol).<br>
+    <b>i)</b> Which reaction is faster at room temperature? Give reason.<br>
+    <b>ii)</b> Does bond energy affect reaction speed of A? Justify.`,
+    answer: {
+      a: ["<b>Reaction B occurs faster</b>", "Reason: Less energy is required to break the D-E bond", "So, the reaction proceeds more easily and faster at room temperature"],
+      b: ["Yes, bond energy affects the reaction speed of A", "More energy is needed to break X-Y bond because of high bond energy", "So, Reaction A is slower due to bond energy"]
+    }
+  },
+  {
+    id: 24,
+    preview: "H₂O liquid vs H₂S gas – hydrogen bonding",
+    question: `Oxygen and Sulphur are in same group. H₂O exists in liquid state while H₂S is in gaseous state at room temperature. Give reason by drawing their structure.`,
+    answer: {
+      compare: {
+        left: {
+          title: "H₂O",
+          points: ["Oxygen has two lone pairs", "Oxygen is small in size and highly electronegative", "Strong hydrogen bonding present", "→ H₂O is liquid at room temperature"]
+        },
+        right: {
+          title: "H₂S",
+          points: ["Sulphur has two lone pairs", "Sulphur is larger in size and less electronegative", "Hydrogen bonding is absent in H₂S", "→ H₂S is gaseous at room temperature"]
+        }
+      }
+    }
+  }
+];
+
+const discourse2 = [
+  {
+    id: 25,
+    preview: "CaCl₂ vs Baking Soda reactions",
+    question: `Two reactions: Reaction 1: CaCl₂ mixed with water. Reaction 2: Baking Soda mixed with Citric Acid in water.<br>
+    Predict energy flow and classify the reactions.`,
+    answer: {
+      compare: {
+        left: {
+          title: "Reaction 1 (CaCl₂ + Water)",
+          points: ["Energy (heat) flows from the system to the surrounding", "It is an exothermic reaction", "Significant increase in temperature shows reaction releases energy as heat"]
+        },
+        right: {
+          title: "Reaction 2 (Baking Soda + Citric Acid)",
+          points: ["Energy flows from surrounding to the system", "It is an endothermic reaction", "Decrease in temperature indicates the reaction requires energy"]
+        }
+      }
+    }
+  },
+  {
+    id: 26,
+    preview: "Categorize exothermic/endothermic processes",
+    question: `Categorize the given processes as exothermic or endothermic:<br>
+    a) Freezing CO₂ gas b) Condensing alcohol vapour c) Melting soft metals d) Making Tea e) Making anhydrous salt from hydrate f) Making hydrate from anhydrous salt g) Solidifying solid salts h) Evaporating petrol`,
+    answer: {
+      compare: {
+        left: {
+          title: "Exothermic Processes",
+          points: ["Freezing of CO₂ gas", "Condensing alcohol vapour", "Making a hydrate from an anhydrous salt", "Solidifying solid salts"]
+        },
+        right: {
+          title: "Endothermic Processes",
+          points: ["Melting soft metals", "Making Tea", "Making an anhydrous salt from a hydrate", "Evaporating petrol"]
+        }
+      }
+    }
+  },
+  {
+    id: 27,
+    preview: "ΔH = −60 kJ/mol energy profile",
+    question: `ΔH = −60 kJ/mol and activation energy = 10 kJ/mol. Classify the reaction and describe the energy profile diagram.`,
+    answer: {
+      a: ["ΔH is negative, hence energy (heat) is released", "∴ It is an <b>exothermic reaction</b>", "Energy Profile: Product (C) lies significantly below reactant (A), with a small activation energy barrier of 10 kJ/mol represented by peak B (transition state)"]
+    }
+  },
+  {
+    id: 28,
+    preview: "ΔH = −50 kJ, Ea = 25 kJ – energy diagram",
+    question: `ΔH = −50 kJ, Ea = 25 kJ/mol (Stage I). Identify the suitable energy level diagram (i to iv) and state the nature of reaction.`,
+    answer: {
+      a: ["Answer: <b>Diagram (iii)</b> is the suitable energy level diagram", "Nature of reaction: <b>Exothermic</b>", "ΔH is negative (−50 kJ), meaning products have lower energy than reactants"]
+    }
+  },
+  {
+    id: 29,
+    preview: "H₂O phase change energy profile",
+    question: `Energy profile for change of state of H₂O (Case 1 & Case 2).<br>
+    a) Identify physical phase change in Case 1 and Case 2.<br>
+    b) Indicate type of energy exchange (Exo/Endothermic).<br>
+    c) Predict activation energy in both cases.`,
+    answer: {
+      a: ["Case 1: H₂O(s) → H₂O(l) — Melting (solid to liquid)", "Case 2: H₂O(l) → H₂O(s) — Freezing (liquid to solid)"],
+      b: ["Case 1: Heat is absorbed by ice to break intermolecular forces → <b>Endothermic process</b>", "Case 2: Heat is released to surroundings as water molecules arrange into solid structure → <b>Exothermic process</b>"],
+      c: ["Activation energy required for both Case 1 and Case 2 are <b>same</b>", "Reason: Both processes involve the same energy barriers, just in opposite directions"]
+    }
+  },
+  {
+    id: 30,
+    preview: "Endothermic energy diagram – one step",
+    question: `Illustrate an energy diagram for one-step endothermic reaction with proper labels (Reactants, Products, Transition state, Energy absorbed).`,
+    answer: {
+      a: ["A (Reactant) is at lower energy level", "B (Transition state) is at peak — highest energy", "C (Product) is at higher energy level than A", "Energy is absorbed from surroundings (endothermic)", "The diagram shows Products at higher energy than Reactants"]
+    }
+  },
+  {
+    id: 31,
+    preview: "Two-step energy profile analysis",
+    question: `Based on the energy profile diagram with two steps (Step 1 & Step 2):<br>
+    a) Which step requires lower activation energy?<br>
+    b) Which step is slower?<br>
+    c) Select rate-determining step.<br>
+    d) Exo/endothermic nature of each step.<br>
+    e) Arrange R, Intermediate, P based on energy.`,
+    answer: {
+      a: ["Step 2 requires lower activation energy", "Reason: The second peak is lower than the first"],
+      b: ["Step 1 is slower process"],
+      c: ["Step 1 is the rate-determining step", "Reason: Highest energy barrier controls the overall rate"],
+      d: ["Step 1 is endothermic", "Step 2 is exothermic"],
+      e: ["From highest to lowest energy: <b>Intermediate > Reactants (R) > Products (P)</b>"]
+    }
+  },
+  {
+    id: 32,
+    preview: "Combustion – Assertion & Reason",
+    question: `Assertion: A combustion reaction is exothermic. Reason: It releases heat as high energy C-H bonds are broken.<br>
+    Which option is correct? (a) Both correct, reason doesn't explain (b) Both wrong (c) Assertion correct, reason wrong (d) Assertion wrong, reason correct`,
+    answer: {
+      a: ["Correct Answer: <b>(c) Assertion is correct statement, Reason is wrong statement</b>", "Reason is wrong because breaking bonds <b>absorbs</b> energy, it does not release energy", "Combustion is exothermic because energy released in forming new bonds is greater than energy absorbed in breaking bonds"]
+    }
+  },
+  {
+    id: 33,
+    preview: "Crystalline KCl vs amorphous solid",
+    question: `Observe the structure of crystalline KCl and write your opinion about its melting and boiling nature compared with an amorphous solid.`,
+    answer: {
+      a: ["Crystalline KCl has much higher melting and boiling points than an amorphous solid", "Due to its regular and well-ordered ionic lattice", "Amorphous solids have irregular structure and weaker forces, so they have lower boiling and melting points than crystalline KCl", "There is strong electrostatic attraction between K⁺ and Cl⁻"]
+    }
+  },
+  {
+    id: 34,
+    preview: "Nematic, Smectic, Cholesteric liquid crystals",
+    question: `Three liquid crystals A, B, C shown in figure.<br>
+    a) Indicate nematic and smectic types from the figure.<br>
+    b) Predict the less opaque liquid crystal. Give reason.`,
+    answer: {
+      a: ["A – Smectic Liquid Crystal", "B – Cholesteric Liquid Crystal", "C – Nematic Liquid Crystal"],
+      b: ["<b>C (Nematic Liquid Crystal)</b> is the least opaque", "Reason: Nematic liquid crystals have less ordered molecular arrangement, allowing more light to pass through"]
+    }
+  },
+  {
+    id: 35,
+    preview: "Nature of superfluidity; Helium",
+    question: `a) Predict the nature of superfluidity and change in viscosity.<br>
+    b) Which element is highly associated with superfluidity? a) H b) O c) He d) C`,
+    answer: {
+      a: ["Superfluidity is a quantum mechanical phenomenon", "The liquid flows without any friction, can climb container walls and pass through very fine capillaries", "During superfluidity, the viscosity becomes zero (or nearly zero)"],
+      b: ["Answer: <b>c) Helium</b>"]
+    }
+  },
+  {
+    id: 36,
+    preview: "Entropy order – gas, liquid, solid",
+    question: `Alteration in states: A (gas), B (solid), C (liquid).<br>
+    a) Indicate state where entropy level is higher.<br>
+    b) Which state holds high energy?`,
+    answer: {
+      a: ["Order of entropy: <b>A (gas) > C (liquid) > B (solid)</b>", "Entropy is highest in A (gas) and lowest in B (solid)", "Entropy depends on randomness/disorder"],
+      b: ["<b>A (gas)</b> has highest energy", "Particles with higher kinetic energy move more freely which means they have high energy", "Energy order: A (gas) > C (liquid) > B (solid)"]
+    }
+  },
+  {
+    id: 37,
+    preview: "Liquid heat sink for computer – Liquid A",
+    question: `Select a suitable liquid heat sink material for an advanced computer system from Liquid A, B, C.`,
+    answer: {
+      a: ["<b>Liquid A</b> is the suitable liquid heat sink material", "It has highest specific heat capacity (4.2 J/g°C) and thermal conductivity (0.6 W/mK)", "It is non-flammable", "It has adequate boiling point (100°C)"]
+    }
+  },
+  {
+    id: 38,
+    preview: "Intermolecular forces – increasing order",
+    question: `Three systems: solid, liquid, gas.<br>
+    a) Organize increasing order of intermolecular force. Reason out.<br>
+    b) Why does solid occupy minimum space?`,
+    answer: {
+      a: ["Increasing order: <b>Gas < Liquid < Solid</b>", "In gas, molecules are far apart", "In liquid, molecules are closer", "In solid, molecules are tightly packed"],
+      b: ["Strong intermolecular forces and fixed molecular arrangement cause solids to occupy minimum space"]
+    }
+  },
+  {
+    id: 39,
+    preview: "H₂O hydrogen bonds vs H₂S dispersion forces",
+    question: `H₂O and H₂S are in same group. One is held by hydrogen bonds, the other by weaker dispersion forces. Indicate which is which and predict reason for different states.`,
+    answer: {
+      a: ["<b>H₂O</b> is held by hydrogen bonds", "H₂O is liquid at room temperature because of strong hydrogen bonding which increases intermolecular attraction and raises its boiling point", "H₂S is gas at room temperature because of weak dispersion forces which cannot hold the molecules together effectively, resulting in low boiling point"]
+    }
+  },
+  {
+    id: 40,
+    preview: "Crystal defects – metal excess (anion vacancy & excess cation)",
+    question: `A sample crystal structure (cation P⁺ and anion Q⁻). Restructure by imaging:<br>
+    - Metal excess defect due to anion vacancy<br>
+    - Metal excess defect due to excess cation`,
+    answer: {
+      compare: {
+        left: {
+          title: "Metal Excess (Anion Vacancy)",
+          points: ["A Q⁻ (anion) is missing from its site", "An electron occupies the anion vacancy (F-center)", "Extra P⁺ present, making it metal excess", "Structure shows e⁻ in place of Q⁻"]
+        },
+        right: {
+          title: "Metal Excess (Excess Cation)",
+          points: ["An extra P⁺ cation occupies interstitial site", "An electron is present in interstitial space to maintain neutrality", "No anion vacancy – extra cation inserted", "Structure shows extra P⁺ in lattice gap"]
+        }
+      }
+    }
+  }
+];
+
+// ────────────────────────────────────────────────
+// STATE
+// ────────────────────────────────────────────────
+let currentDisc = 1;
+let viewed = new Set();
+let openAnswers = new Set();
+
+function getDiscData() { return currentDisc === 1 ? discourse1 : discourse2; }
+
+// ────────────────────────────────────────────────
+// RENDER SIDEBAR
+// ────────────────────────────────────────────────
+function renderSidebar(filter = '') {
+  const data = getDiscData();
+  const total = data.length;
+  const viewedCount = [...viewed].filter(id => data.find(q => q.id === id)).length;
+
+  document.getElementById('progressText').textContent = `${viewedCount} / ${total}`;
+  document.getElementById('progressFill').style.width = (viewedCount / total * 100) + '%';
+
+  const filtered = filter ? data.filter(q =>
+    q.preview.toLowerCase().includes(filter.toLowerCase()) ||
+    String(q.id).includes(filter)
+  ) : data;
+
+  const list = document.getElementById('qList');
+  list.innerHTML = '';
+
+  filtered.forEach(q => {
+    const isViewed = viewed.has(q.id);
+    const div = document.createElement('div');
+    div.className = `q-list-item ${isViewed ? 'answered' : ''}`;
+    div.id = `list-${q.id}`;
+    div.innerHTML = `
+      <span class="q-num">Q${q.id}</span>
+      <span class="q-preview">${q.preview}</span>
+      <span class="answered-dot"></span>
+    `;
+    div.onclick = () => scrollToQ(q.id);
+    list.appendChild(div);
+  });
+}
+
+// ────────────────────────────────────────────────
+// RENDER CARDS
+// ────────────────────────────────────────────────
+function renderCards() {
+  const data = getDiscData();
+  const container = document.getElementById('qCards');
+  container.innerHTML = '';
+  data.forEach(q => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `card-${q.id}`;
+    card.innerHTML = `
+      <div class="q-header">
+        <div class="q-badge">Q${q.id}</div>
+        <div class="q-text">${q.question}</div>
+      </div>
+      <button class="ans-toggle" id="toggle-${q.id}" onclick="toggleAnswer(${q.id})">
+        <span>▶ Show Answer</span>
+        <span class="toggle-icon">▼</span>
+      </button>
+      <div class="ans-body" id="ans-${q.id}">
+        ${buildAnswer(q)}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function buildAnswer(q) {
+  const a = q.answer;
+  let html = '';
+
+  if (a.order) {
+    html += `<div class="ans-section"><div class="ans-section-label">Correct Order</div>
+      <div class="order-badge">${a.order}</div></div>`;
+  }
+
+  if (a.compare) {
+    html += `<div class="ans-section"><div class="compare-grid">
+      <div class="compare-box"><h4>${a.compare.left.title}</h4><ul>${a.compare.left.points.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+      <div class="compare-box"><h4>${a.compare.right.title}</h4><ul>${a.compare.right.points.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+    </div></div>`;
+  }
+
+  if (a.table) {
+    html += `<div class="ans-section"><div class="table-wrap"><table>
+      <thead><tr>${a.table.headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+      <tbody>${a.table.rows.map(row=>`<tr>${row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div></div>`;
+  }
+
+  ['a','b','c','d','e'].forEach(key => {
+    if (a[key]) {
+      const label = key === 'a' ? 'Answer' : `Part (${key.toUpperCase()})`;
+      html += `<div class="ans-section"><div class="ans-section-label">${label}</div>
+        ${a[key].map(p=>`<div class="ans-point"><span class="ans-star">★</span><span>${p}</span></div>`).join('')}
+      </div>`;
+    }
+  });
+
+  if (a.sub) {
+    a.sub.forEach(s => {
+      html += `<div class="sub-heading">${s.title}</div>
+        ${s.points.map(p=>`<div class="ans-point"><span class="ans-star">★</span><span>${p}</span></div>`).join('')}`;
+    });
+  }
+
+  return html || '<div class="ans-section"><div class="ans-point"><span class="ans-star">★</span><span>Refer to answer key.</span></div></div>';
+}
+
+// ────────────────────────────────────────────────
+// INTERACTIONS
+// ────────────────────────────────────────────────
+function toggleAnswer(id) {
+  const body = document.getElementById(`ans-${id}`);
+  const btn = document.getElementById(`toggle-${id}`);
+  const isOpen = body.classList.contains('open');
+
+  if (isOpen) {
+    body.classList.remove('open');
+    btn.classList.remove('open');
+    btn.querySelector('span').textContent = '▶ Show Answer';
+    openAnswers.delete(id);
+  } else {
+    body.classList.add('open');
+    btn.classList.add('open');
+    btn.querySelector('span').textContent = '▼ Hide Answer';
+    openAnswers.add(id);
+    viewed.add(id);
+    const listItem = document.getElementById(`list-${id}`);
+    if (listItem) listItem.classList.add('answered');
+    renderSidebar(document.getElementById('searchBox').value);
+  }
+}
+
+function scrollToQ(id) {
+  const card = document.getElementById(`card-${id}`);
+  if (card) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    viewed.add(id);
+    renderSidebar(document.getElementById('searchBox').value);
+  }
+}
+
+function switchDisc(n) {
+  currentDisc = n;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-disc="${n}"]`).classList.add('active');
+  document.getElementById('searchBox').value = '';
+  renderCards();
+  renderSidebar();
+  document.getElementById('content').scrollTop = 0;
+}
+
+function filterQuestions() {
+  const val = document.getElementById('searchBox').value;
+  renderSidebar(val);
+}
+
+// ── INIT ──
+renderCards();
+renderSidebar();
+</script>
+</body>
+</html>
